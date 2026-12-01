@@ -438,3 +438,47 @@
   .related-post-card>img{width:112px;height:100%;min-height:170px;flex:initial}
   .related-post-content{padding:12px}
 }
+
+
+/* Accessible, responsive tables inside blog articles */
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 22px 0 28px;
+  color: #e4dce7;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.article-body thead th {
+  background: #30243b;
+  color: #fff;
+  font-weight: 700;
+}
+.article-body th,
+.article-body td {
+  padding: 11px 13px;
+  border: 1px solid #ffffff30;
+  text-align: left;
+  vertical-align: top;
+}
+.article-body tbody tr:nth-child(even) {
+  background: #ffffff08;
+}
+.article-body th:first-child,
+.article-body td:first-child {
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  .article-body table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    font-size: 13px;
+  }
+  .article-body th,
+  .article-body td {
+    padding: 9px 10px;
+    min-width: 105px;
+  }
+}
