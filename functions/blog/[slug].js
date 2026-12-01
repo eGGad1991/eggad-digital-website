@@ -31,7 +31,7 @@ function metaDescription(post) {
 function safeArticleHtml(input, siteOrigin) {
   const raw = String(input || "");
   const tokens = raw.split(/(<\/?[a-zA-Z][^>]*>)/g);
-  const allowed = new Set(["p","h2","h3","h4","ul","ol","li","strong","b","em","i","a","blockquote","br","hr","figure","figcaption","img"]);
+  const allowed = new Set(["p","h2","h3","h4","ul","ol","li","strong","b","em","i","a","blockquote","br","hr","figure","figcaption","img","table","thead","tbody","tfoot","tr","th","td","caption"]);
   const forbidden = new Set(["script","style","iframe","object","embed","svg","math","form","input","button","video","audio"]);
   const voidTags = new Set(["br","hr","img"]);
   const storagePrefix = `${SUPABASE_URL}/storage/v1/object/public/${BLOG_BUCKET}/`;
