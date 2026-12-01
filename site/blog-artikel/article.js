@@ -18,7 +18,7 @@
   function safeArticleHtml(html) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(String(html || ''), 'text/html');
-    const allowedTags = new Set(['P','H2','H3','H4','UL','OL','LI','STRONG','B','EM','I','A','BLOCKQUOTE','BR','HR','FIGURE','FIGCAPTION','IMG']);
+    const allowedTags = new Set(['P','H2','H3','H4','UL','OL','LI','STRONG','B','EM','I','A','BLOCKQUOTE','BR','HR','FIGURE','FIGCAPTION','IMG','TABLE','THEAD','TBODY','TFOOT','TR','TH','TD','CAPTION']);
     const cleanUrl = (value, isImage = false) => {
       try {
         const url = new URL(value, window.location.origin);
