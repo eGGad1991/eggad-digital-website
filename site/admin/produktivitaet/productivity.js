@@ -45,7 +45,7 @@
           title:rule.title,description:rule.description||'',bucket:rule.bucket||'next_action',
           priority:rule.priority||'normal',energy:rule.energy||'medium',context:rule.context||'',
           estimate_minutes:rule.estimate_minutes||null,scheduled_for:scheduled.toISOString(),
-          source:'recurring'
+          source:'manual'
         });
       }
     }
