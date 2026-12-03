@@ -21,9 +21,43 @@
   const dayKey = (d) => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   const sameDay = (a,b) => a && b && dayKey(new Date(a))===dayKey(b);
   async function adminCheck(){ const {data,error}=await client.rpc('is_portfolio_admin'); if(error)throw error; if(data!==true)throw new Error('Dieses Konto hat keine Administratorrechte.'); }
-  async function loadAll(){ const [p,t]=await Promise.all([client.from('productivity_projects').select('*').order('sort_order').order('created_at'),client.from('productivity_tasks').select('*').order('sort_order').order('created_at',{ascending:false})]); if(p.error)throw p.error;if(t.error)throw t.error;projects=p.data||[];tasks=t.data||[];renderAll(); }
+  async function loadAll(){
+    const [p,rulesResult]=await Promise.all([
+      client.from('productivity_projects').select('*').order('sort_order').order('created_at'),
+      client.from('productivity_recurring_rules').select('*').eq('active',true)
+    ]);
+    if(p.error)throw p.error;if(rulesResult.error)throw rulesResult.error;
+    projects=p.data||[];
+    const rules=rulesResult.data||[];
+    const today=new Date();today.setHours(0,0,0,0);
+    const end=new Date(today);end.setDate(end.getDate()+90);
+    const occurrences=[];
+    for(const rule of rules){
+      const start=new Date(String(rule.start_date).slice(0,10)+'T12:00:00');
+      const from=start>today?start:today;
+      for(let d=new Date(from);d<=end;d.setDate(d.getDate()+1)){
+        const weekday=d.getDay()===0?7:d.getDay();
+        if(!(rule.weekdays||[]).includes(weekday))continue;
+        const date=dayKey(d);
+        const scheduled=new Date(d.getFullYear(),d.getMonth(),d.getDate(),9,0,0);
+        occurrences.push({
+          recurrence_rule_id:rule.id,recurrence_date:date,project_id:rule.project_id,
+          title:rule.title,description:rule.description||'',bucket:rule.bucket||'next_action',
+          priority:rule.priority||'normal',energy:rule.energy||'medium',context:rule.context||'',
+          estimate_minutes:rule.estimate_minutes||null,scheduled_for:scheduled.toISOString(),
+          source:'recurring'
+        });
+      }
+    }
+    if(occurrences.length){
+      const {error}=await client.from('productivity_tasks').upsert(occurrences,{onConflict:'recurrence_rule_id,recurrence_date',ignoreDuplicates:true});
+      if(error)throw error;
+    }
+    const {data:t,error:tError}=await client.from('productivity_tasks').select('*').order('sort_order').order('created_at',{ascending:false});
+    if(tError)throw tError;tasks=t||[];renderAll();
+  }
   function projectName(id){return projects.find(p=>p.id===id)?.title||'';}
-  function taskCard(t){ const due=t.due_at?'<span>Fällig: '+fmt(t.due_at)+'</span>':''; const planned=t.scheduled_for?'<span>Geplant: '+fmt(t.scheduled_for,{hour:'2-digit',minute:'2-digit'})+'</span>':''; const reminder=t.remind_at?'<span>Reminder: '+fmt(t.remind_at,{hour:'2-digit',minute:'2-digit'})+'</span>':''; return '<article class="task-card"><div class="task-card-top"><h3>'+escapeHtml(t.title)+'</h3><span class="tag">'+escapeHtml(bucketLabels[t.bucket]||t.bucket)+'</span></div>'+(t.description?'<p>'+escapeHtml(t.description)+'</p>':'')+'<div class="task-meta"><span>'+escapeHtml(priorityLabels[t.priority]||t.priority)+'</span>'+(t.estimate_minutes?'<span>'+t.estimate_minutes+' Min.</span>':'')+(t.context?'<span>'+escapeHtml(t.context)+'</span>':'')+(projectName(t.project_id)?'<span>'+escapeHtml(projectName(t.project_id))+'</span>':'')+due+planned+reminder+'</div><div class="task-actions"><button class="done-button" data-action="done" data-id="'+t.id+'">✓ Erledigt</button><button data-action="edit" data-id="'+t.id+'">Bearbeiten</button><button class="delete-button" data-action="delete" data-id="'+t.id+'">Löschen</button></div></article>'; }
+  function taskCard(t){ const due=t.due_at?'<span>Fällig: '+fmt(t.due_at)+'</span>':''; const planned=t.scheduled_for?'<span>Geplant: '+fmt(t.scheduled_for,{hour:'2-digit',minute:'2-digit'})+'</span>':''; const reminder=t.remind_at?'<span>Reminder: '+fmt(t.remind_at,{hour:'2-digit',minute:'2-digit'})+'</span>':''; return '<article class="task-card"><div class="task-card-top"><h3>'+escapeHtml(t.title)+'</h3><span class="tag">'+escapeHtml(bucketLabels[t.bucket]||t.bucket)+'</span></div>'+(t.description?'<p>'+escapeHtml(t.description)+'</p>':'')+(t.recurrence_rule_id?'<span class="tag">Wiederholt · Mo–Fr</span>':'')+'<div class="task-meta"><span>'+escapeHtml(priorityLabels[t.priority]||t.priority)+'</span>'+(t.estimate_minutes?'<span>'+t.estimate_minutes+' Min.</span>':'')+(t.context?'<span>'+escapeHtml(t.context)+'</span>':'')+(projectName(t.project_id)?'<span>'+escapeHtml(projectName(t.project_id))+'</span>':'')+due+planned+reminder+'</div><div class="task-actions"><button class="done-button" data-action="done" data-id="'+t.id+'">✓ Erledigt</button><button data-action="edit" data-id="'+t.id+'">Bearbeiten</button><button class="delete-button" data-action="delete" data-id="'+t.id+'">Löschen</button></div></article>'; }
   function renderStats(){ const open=tasks.filter(t=>['todo','in_progress'].includes(t.status)); const overdue=open.filter(t=>t.due_at&&new Date(t.due_at)<new Date()); const today=open.filter(t=>sameDay(t.scheduled_for,new Date())||sameDay(t.due_at,new Date())); const done=tasks.filter(t=>t.status==='done'); $('stats').innerHTML=[['Offene Aufgaben',open.length],['Heute eingeplant',today.length],['Überfällig',overdue.length],['Erledigt gesamt',done.length]].map(x=>'<div class="stat-card"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>').join(''); }
   function renderOverview(){ const open=tasks.filter(t=>['todo','in_progress'].includes(t.status)); const next=open.filter(t=>t.bucket==='next_action').sort((a,b)=>({urgent:0,high:1,normal:2,low:3}[a.priority]-({urgent:0,high:1,normal:2,low:3}[b.priority]))).slice(0,6); $('next-actions').innerHTML=next.length?next.map(taskCard).join(''):'<p class="empty-state">Noch keine Next Actions. Erfasse deine erste Aufgabe.</p>'; const rem=open.filter(t=>t.remind_at).sort((a,b)=>new Date(a.remind_at)-new Date(b.remind_at)).slice(0,8); $('reminder-list').innerHTML=rem.length?rem.map(taskCard).join(''):'<p class="empty-state">Keine Erinnerungen geplant.</p>'; }
   function renderTasks(){ const q=$('task-search').value.toLowerCase(); const list=tasks.filter(t=>['todo','in_progress'].includes(t.status)&&(activeBucket==='all'||t.bucket===activeBucket)&&(!q||(t.title+' '+t.description+' '+t.context).toLowerCase().includes(q))).sort((a,b)=>({urgent:0,high:1,normal:2,low:3}[a.priority]-({urgent:0,high:1,normal:2,low:3}[b.priority]))); $('all-tasks').innerHTML=list.length?list.map(taskCard).join(''):'<p class="empty-state">Keine passenden offenen Aufgaben gefunden.</p>'; }
