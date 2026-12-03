@@ -16,6 +16,7 @@ create table if not exists public.productivity_tasks (
   parent_task_id uuid references public.productivity_tasks(id) on delete cascade,
   title text not null check (char_length(btrim(title)) between 1 and 240),
   description text not null default '',
+  waiting_for text not null default '',
   bucket text not null default 'next_action' check (bucket in ('next_action','waiting_for','someday','calendar')),
   status text not null default 'todo' check (status in ('todo','in_progress','done','cancelled')),
   priority text not null default 'normal' check (priority in ('low','normal','high','urgent')),
@@ -42,5 +43,7 @@ alter table public.productivity_projects enable row level security;
 alter table public.productivity_tasks enable row level security;
 create policy "Admins manage productivity projects" on public.productivity_projects for all to authenticated using ((select public.is_portfolio_admin())) with check ((select public.is_portfolio_admin()));
 create policy "Admins manage productivity tasks" on public.productivity_tasks for all to authenticated using ((select public.is_portfolio_admin())) with check ((select public.is_portfolio_admin()));
+revoke all privileges on table public.productivity_projects from anon, public;
+revoke all privileges on table public.productivity_tasks from anon, public;
 grant select, insert, update, delete on public.productivity_projects to authenticated;
 grant select, insert, update, delete on public.productivity_tasks to authenticated;
