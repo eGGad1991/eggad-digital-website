@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100e19"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Produktivität | Mila</title>
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/admin/produktivitaet/productivity.css">
+</head>
+<body class="admin-body productivity-body">
+<header><div class="bar"><a class="logo" href="/">mila<span>♡</span></a><div class="admin-top-links"><a href="/blog-admin/">Blogverwaltung</a><a href="/upload/">Bilder-Upload</a><button class="admin-logout" hidden id="logout-button" type="button">Abmelden</button></div></div></header>
+<main class="productivity-wrap">
+<section class="productivity-login panel" id="login-panel">
+<span class="eyebrow">PRIVATER BEREICH</span><h1>Dein Produktivitäts-Cockpit</h1><p>Melde dich mit deinem bestehenden Mila-Admin-Konto an.</p>
+<form id="login-form" class="productivity-form"><label for="email">E-Mail-Adresse</label><input id="email" type="email" autocomplete="username" required><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" id="login-button" type="submit">Anmelden</button></form>
+<p class="productivity-message" id="login-message" role="status"></p>
+</section>
+<div id="productivity-app" hidden>
+<div class="productivity-heading"><div><span class="eyebrow">MILA · DEIN GTD-SYSTEM</span><h1>Produktivität</h1><p>Alles aus dem Kopf. Klar sortiert. Schritt für Schritt erledigt.</p></div><button class="btn btn-soft" id="notification-button" type="button">Erinnerungen aktivieren</button></div>
+<div class="productivity-tabs" role="tablist">
+<button class="active" data-tab="overview" type="button">Übersicht</button><button data-tab="tasks" type="button">Aufgaben</button><button data-tab="calendar" type="button">Kalender</button><button data-tab="projects" type="button">Projekte</button>
+</div>
+<section class="productivity-view" id="view-overview">
+<div class="productivity-stats" id="stats"></div>
+<div class="productivity-columns">
+<section class="panel productivity-panel"><div class="section-title"><div><span class="eyebrow">JETZT WICHTIG</span><h2>Deine nächsten Schritte</h2></div><button class="text-button" data-go="tasks" type="button">Alle Aufgaben →</button></div><div id="next-actions" class="task-list"></div></section>
+<section class="panel productivity-panel"><div class="section-title"><div><span class="eyebrow">NICHT VERGESSEN</span><h2>Erinnerungen</h2></div></div><div id="reminder-list" class="task-list"></div></section>
+</div>
+</section>
+<section class="productivity-view" id="view-tasks" hidden>
+<div class="panel productivity-panel">
+<div class="section-title"><div><span class="eyebrow">CAPTURE</span><h2 id="task-form-heading">Neue Aufgabe erfassen</h2></div><button class="text-button" id="cancel-edit" type="button" hidden>Abbrechen</button></div>
+<form id="task-form" class="task-form">
+<input type="hidden" id="task-id">
+<label class="wide" for="task-title">Was ist zu tun?</label><input class="wide" id="task-title" maxlength="240" placeholder="z. B. Blogartikel zum Thema KI fertigstellen" required>
+<label for="task-description">Notiz / gewünschtes Ergebnis</label><textarea id="task-description" rows="2" placeholder="Was soll am Ende erledigt sein?"></textarea>
+<label for="task-bucket">Liste</label><select id="task-bucket"><option value="next_action">Next Actions</option><option value="calendar">Kalender</option><option value="waiting_for">Waiting For</option><option value="someday">Someday / Maybe</option></select>
+<label for="task-project">Projekt</label><select id="task-project"><option value="">Ohne Projekt</option></select>
+<label for="task-priority">Wichtigkeit</label><select id="task-priority"><option value="normal">Normal</option><option value="high">Hoch</option><option value="urgent">Dringend</option><option value="low">Niedrig</option></select>
+<label for="task-energy">Energie</label><select id="task-energy"><option value="low">Niedrig</option><option value="medium" selected>Mittel</option><option value="high">Hoch</option></select>
+<label for="task-context">Kontext / Ort</label><input id="task-context" placeholder="Laptop, Handy, Zuhause …">
+<label for="task-minutes">Zeitbedarf (Min.)</label><select id="task-minutes"><option value="">Noch offen</option><option>5</option><option>15</option><option>20</option><option>30</option><option>60</option><option>90</option><option>120</option></select>
+<label for="task-scheduled">Geplant für</label><input id="task-scheduled" type="datetime-local">
+<label for="task-due">Fällig bis</label><input id="task-due" type="datetime-local">
+<label for="task-reminder">Erinnerung</label><input id="task-reminder" type="datetime-local">
+<div class="wide task-form-actions"><button class="btn" id="save-task" type="submit">Aufgabe speichern</button><span class="productivity-message" id="task-message" role="status"></span></div>
+</form>
+</div>
+<div class="panel productivity-panel">
+<div class="section-title"><div><span class="eyebrow">DEINE LISTEN</span><h2>Aufgaben im Überblick</h2></div><input id="task-search" class="task-search" placeholder="Aufgaben suchen …"></div>
+<div class="bucket-filters" id="bucket-filters"><button class="active" data-bucket="all" type="button">Alle</button><button data-bucket="next_action" type="button">Next Actions</button><button data-bucket="waiting_for" type="button">Waiting For</button><button data-bucket="calendar" type="button">Kalender</button><button data-bucket="someday" type="button">Someday / Maybe</button></div>
+<div id="all-tasks" class="task-list"></div>
+</div>
+<div class="panel productivity-panel">
+<div class="section-title"><div><span class="eyebrow">AUS DEM CHAT</span><h2>Aufteilung übernehmen</h2></div></div>
+<p class="form-hint">Wenn ich eine größere Aufgabe hier im Chat in kleine Schritte zerlege, kannst du die vorbereitete JSON-Aufteilung hier einfügen. Alle Schritte werden als einzelne Aufgaben gespeichert.</p>
+<textarea id="chat-import" rows="5" placeholder='{"tasks":[{"title":"Ersten Schritt erledigen","bucket":"next_action","priority":"high","estimate_minutes":20}]}'></textarea>
+<button class="btn btn-soft" id="import-chat" type="button">Aufteilung importieren</button><p class="productivity-message" id="import-message" role="status"></p>
+</div>
+</section>
+<section class="productivity-view" id="view-calendar" hidden>
+<div class="panel productivity-panel">
+<div class="calendar-head"><button class="icon-button" id="prev-month" type="button" aria-label="Vorheriger Monat">←</button><h2 id="calendar-month"></h2><button class="icon-button" id="next-month" type="button" aria-label="Nächster Monat">→</button><button class="text-button" id="today-button" type="button">Heute</button></div>
+<div class="calendar-grid calendar-weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+<div class="calendar-grid" id="calendar-grid"></div>
+</div>
+<div class="panel productivity-panel"><div class="section-title"><div><span class="eyebrow">TERMINE & AUFGABEN</span><h2 id="selected-date-title">Ausgewählter Tag</h2></div><button class="text-button" id="add-calendar-task" type="button">+ Eintragen</button></div><div id="calendar-day-tasks" class="task-list"></div></div>
+</section>
+<section class="productivity-view" id="view-projects" hidden>
+<div class="panel productivity-panel"><div class="section-title"><div><span class="eyebrow">ÜBERGEORDNETE ZIELE</span><h2>Projekte</h2></div></div>
+<form id="project-form" class="project-form"><input id="project-title" maxlength="160" placeholder="Neues Projekt, z. B. Mila Website weiterentwickeln" required><input id="project-description" placeholder="Kurze Beschreibung (optional)"><button class="btn" type="submit">Projekt anlegen</button></form><p class="productivity-message" id="project-message" role="status"></p><div id="project-list" class="project-list"></div></div>
+</section>
+</div>
+</main>
+<footer><a class="logo" href="/">mila<span>♡</span></a><small>Privater Verwaltungsbereich · Mila</small></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script><script src="/supabase-config.js"></script><script defer src="/admin/produktivitaet/productivity.js"></script>
+</body></html>
