@@ -49,3 +49,22 @@
 .destination-choice:focus-within{outline:3px solid #d7b9ef;outline-offset:2px}
 .destination-panel .gallery-note{margin:10px 0 0}
 @media(max-width:520px){.destination-choices{grid-template-columns:1fr}.destination-choice{min-height:58px}}
+
+
+/* Statusanzeige direkt bei der Beitragsauswahl im Bilder-Upload */
+.upload-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 9px;
+  padding: 6px 11px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.upload-status[hidden] { display: none; }
+.upload-status.draft { color: #8a5a08; border-color: #e6bd67; background: #fff4d8; }
+.upload-status.scheduled { color: #175a98; border-color: #8fc5f5; background: #e8f4ff; }
+.upload-status.published { color: #176b43; border-color: #8acfa9; background: #e7f7ed; }
