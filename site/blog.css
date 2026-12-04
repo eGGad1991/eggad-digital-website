@@ -482,3 +482,27 @@
     min-width: 105px;
   }
 }
+
+
+/* Blogverwaltung: farblich unterscheidbare Beitragsstatus */
+.status-pill.draft {
+  border-color: #e7bd5b88;
+  background: #e7bd5b18;
+  color: #f2d58a;
+}
+.status-pill.scheduled {
+  border-color: #79b9f588;
+  background: #79b9f51a;
+  color: #a9d6ff;
+}
+.status-pill.published {
+  border-color: #75c69a88;
+  background: #75c69a18;
+  color: #aee7c2;
+}
+.admin-post-item .status-pill {
+  justify-self: end;
+  align-self: start;
+  max-width: 100%;
+  font-size: 10px;
+}
