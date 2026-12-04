@@ -103,9 +103,15 @@
     if (!currentPost) $('post-slug').value = slugify($('post-title').value);
   });
 
-  function renderStatus(status) {
-    if (status === 'published') return '<span class="status-pill published">Veröffentlicht</span>';
-    return '<span class="status-pill">Entwurf</span>';
+  function renderStatus(post) {
+    if (post.status === 'published') return '<span class="status-pill published">Veröffentlicht</span>';
+    if (post.status === 'scheduled') {
+      const date = post.scheduled_at
+        ? new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(post.scheduled_at))
+        : '';
+      return `<span class="status-pill scheduled" title="${date ? 'Geplant für ' + date : 'Geplant'}">Geplant${date ? ' · ' + date : ''}</span>`;
+    }
+    return '<span class="status-pill draft">Entwurf</span>';
   }
 
   function renderPostList() {
@@ -122,7 +128,7 @@
       const item = document.createElement('button');
       item.type = 'button';
       item.className = `admin-post-item${currentPost?.id === post.id ? ' selected' : ''}`;
-      item.innerHTML = `<span class="admin-post-title">${escapeHtml(post.title)}</span>${renderStatus(post.status)}<small>${escapeHtml(post.category || 'KI & Digital')}</small>`;
+      item.innerHTML = `<span class="admin-post-title">${escapeHtml(post.title)}</span>${renderStatus(post)}<small>${escapeHtml(post.category || 'KI & Digital')}</small>`;
       item.addEventListener('click', () => loadPostIntoEditor(post));
       postList.appendChild(item);
     });
@@ -143,7 +149,7 @@
 
   async function loadPosts() {
     const { data, error } = await client.from('blog_posts')
-      .select('id,title,slug,excerpt,body,category,cover_image,status,published_at,created_at,media_folder,updated_at')
+      .select('id,title,slug,excerpt,body,category,cover_image,status,published_at,scheduled_at,created_at,media_folder,updated_at')
       .order('updated_at', { ascending: false });
     if (error) throw error;
     allPosts = data || [];
