@@ -40,6 +40,7 @@
   let darkRomanceDaysLoaded = false;
   const darkRomanceNote = document.getElementById("dark-romance-note");
   const blogPostSelect = document.getElementById("blog-post-select");
+  const blogPostStatus = document.getElementById("blog-post-status");
   const blogImageKind = document.getElementById("blog-image-kind");
   const blogAltText = document.getElementById("blog-alt-text");
   const fileSelectionHint = document.getElementById("file-selection-hint");
@@ -269,12 +270,41 @@
     if (day && darkRomancePosition.value === "cover") darkRomanceTitle.value = "Titelbild – Tag " + day.day_number;
   }
 
+  function blogStatusLabel(post) {
+    if (post.status === "published") return "Veröffentlicht";
+    if (post.status === "scheduled") return "Geplant";
+    return "Entwurf";
+  }
+
+  function updateBlogPostStatus() {
+    if (!blogPostStatus) return;
+    const post = blogPosts.find((item) => item.id === blogPostSelect.value);
+    blogPostStatus.className = "upload-status";
+    if (!post) {
+      blogPostStatus.textContent = "Kein Beitrag ausgewählt";
+      blogPostStatus.hidden = true;
+      return;
+    }
+    const status = post.status === "published" ? "published" : post.status === "scheduled" ? "scheduled" : "draft";
+    blogPostStatus.classList.add(status);
+    let label = blogStatusLabel(post);
+    if (post.status === "scheduled" && post.scheduled_at) {
+      const date = new Intl.DateTimeFormat("de-DE", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin"
+      }).format(new Date(post.scheduled_at));
+      label += " · " + date;
+    }
+    blogPostStatus.textContent = label;
+    blogPostStatus.hidden = false;
+  }
+
   async function loadBlogPosts() {
     if (blogPostsLoaded) return;
     blogPostSelect.disabled = true;
     blogPostSelect.replaceChildren(new Option("Blogbeiträge werden geladen …", ""));
     const { data, error } = await client.from("blog_posts")
-      .select("id,title,slug,category,media_folder,status,updated_at")
+      .select("id,title,slug,category,media_folder,status,scheduled_at,updated_at")
       .order("updated_at", { ascending: false });
     if (error) throw error;
     blogPosts = data || [];
@@ -283,8 +313,7 @@
       ""
     ));
     blogPosts.forEach((post) => {
-      const status = post.status === "published" ? "veröffentlicht" : "Entwurf";
-      blogPostSelect.add(new Option(`${post.title} · ${status}`, post.id));
+      blogPostSelect.add(new Option(`${post.title} · ${blogStatusLabel(post)}`, post.id));
     });
     const recipePosts = blogPosts.filter((post) => post.category === "Rezepte");
     if (recipePosts.length === 1) blogPostSelect.value = recipePosts[0].id;
@@ -294,6 +323,7 @@
     blogNote.textContent = blogPosts.length
       ? "Blogbilder werden im Bucket „mila-blog-media“ gespeichert. Alt-Texte werden bei der Bildauswahl automatisch übernommen. Für Bolognese bleibt der vorbereitete Mehrfachupload aktiv."
       : "Es gibt noch keine gespeicherten Blogbeiträge. Lege zuerst in der Blogverwaltung einen Entwurf an.";
+    updateBlogPostStatus();
     await updateSuggestedBlogAltText();
   }
 
@@ -456,6 +486,7 @@
   });
   siteImageSlot?.addEventListener("change", updateSiteImagePreview);
   blogPostSelect.addEventListener("change", () => {
+    updateBlogPostStatus();
     updateSuggestedBlogAltText().catch((error) => console.warn("Alt-Text konnte nicht vorgeschlagen werden:", error));
   });
   blogImageKind.addEventListener("change", () => {
