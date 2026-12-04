@@ -313,7 +313,28 @@
       ""
     ));
     blogPosts.forEach((post) => {
-      blogPostSelect.add(new Option(`${post.title} · ${blogStatusLabel(post)}`, post.id));
+      const status = post.status === "published" ? "published" : post.status === "scheduled" ? "scheduled" : "draft";
+      let label = blogStatusLabel(post);
+      if (post.status === "scheduled" && post.scheduled_at) {
+        const date = new Intl.DateTimeFormat("de-DE", {
+          day: "2-digit", month: "2-digit", year: "numeric",
+          hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin"
+        }).format(new Date(post.scheduled_at));
+        label += " · " + date;
+      }
+      const option = new Option(`${post.title} · ${label}`, post.id);
+      option.className = "blog-option-" + status;
+      if (status === "draft") {
+        option.style.color = "#8a5a08";
+        option.style.backgroundColor = "#fff4d8";
+      } else if (status === "scheduled") {
+        option.style.color = "#175a98";
+        option.style.backgroundColor = "#e8f4ff";
+      } else {
+        option.style.color = "#176b43";
+        option.style.backgroundColor = "#e7f7ed";
+      }
+      blogPostSelect.add(option);
     });
     const recipePosts = blogPosts.filter((post) => post.category === "Rezepte");
     if (recipePosts.length === 1) blogPostSelect.value = recipePosts[0].id;
