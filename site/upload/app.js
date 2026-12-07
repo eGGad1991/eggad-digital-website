@@ -23,6 +23,9 @@
   const darkRomanceOptions = document.getElementById("dark-romance-options");
   const siteImagesOptions = document.getElementById("site-images-options");
   const darkRomanceAudioOptions = document.getElementById("dark-romance-audio-options");
+  const iplTask2Options = document.getElementById("ipl-task2-options");
+  const iplTask2Idea = document.getElementById("ipl-task2-idea");
+  const iplTask2Title = document.getElementById("ipl-task2-title");
   const darkRomanceAudioDay = document.getElementById("dark-romance-audio-day");
   const darkRomanceAudioTitle = document.getElementById("dark-romance-audio-title");
   const siteImageSlot = document.getElementById("site-image-slot");
@@ -148,6 +151,13 @@
   }
 
   const maxFileSize = 50 * 1024 * 1024;
+  const maxIplFileSize = 150 * 1024 * 1024;
+  const allowedIplTypes = new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"]);
+  const iplExtensions = new Set(["jpg","jpeg","png","webp","gif","mp4","webm","mov"]);
+  function isIplFileAllowed(file) {
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    return (allowedIplTypes.has(file.type) || (!file.type && iplExtensions.has(ext))) && file.size <= maxIplFileSize;
+  }
   const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
   const allowedAudioTypes = new Set(["audio/mpeg", "audio/mp4", "audio/wav", "audio/x-wav", "audio/ogg", "audio/aac"]);
   let selectedFiles = [];
@@ -188,19 +198,26 @@
     const isDarkRomance = target === "dark-romance";
     const isSiteImages = target === "site-images";
     const isDarkRomanceAudio = target === "dark-romance-audio";
+    const isIplTask2 = target === "ipl-task-2";
     blogOptions.hidden = !isBlog;
     darkRomanceOptions.hidden = !isDarkRomance;
     siteImagesOptions.hidden = !isSiteImages;
     darkRomanceAudioOptions.hidden = !isDarkRomanceAudio;
+    iplTask2Options.hidden = !isIplTask2;
     fileInput.multiple = true;
-    fileInput.accept = isDarkRomanceAudio ? "audio/mpeg,audio/mp4,audio/wav,audio/x-wav,audio/ogg,audio/aac,.mp3,.m4a,.wav,.ogg,.aac" : "image/jpeg,image/png,image/webp,image/gif";
+    fileInput.accept = isDarkRomanceAudio ? "audio/mpeg,audio/mp4,audio/wav,audio/x-wav,audio/ogg,audio/aac,.mp3,.m4a,.wav,.ogg,.aac" : isIplTask2 ? "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov" : "image/jpeg,image/png,image/webp,image/gif";
     fileSelectionHint.textContent = isDarkRomanceAudio
       ? "Eine Audiodatei · MP3, M4A, WAV oder OGG · max. 150 MB"
-      : isBlog
-        ? "Bolognese: bis zu 4 Bilder auf einmal · andere Beiträge: 1 Bild · Alt-Text automatisch"
-        : "Mehrere Bilder möglich · JPG, PNG, WebP, GIF · max. 50 MB pro Bild";
+      : isIplTask2
+        ? "Mehrere Videos und Bilder · MP4, WebM, MOV, JPG, PNG, WebP, GIF · max. 150 MB je Datei"
+        : isBlog
+          ? "Bolognese: bis zu 4 Bilder auf einmal · andere Beiträge: 1 Bild · Alt-Text automatisch"
+          : "Mehrere Bilder möglich · JPG, PNG, WebP, GIF · max. 50 MB pro Bild";
 
-    if (isBlog) {
+    if (isIplTask2) {
+      destinationNote.textContent = "IPL Aufgabe 2: Videos und Bilder werden privat gespeichert und einer der fünf Content-Ideen zugeordnet.";
+      uploadButton.textContent = "Dateien der IPL-Aufgabe hinzufügen";
+    } else if (isBlog) {
       destinationNote.textContent = "Blog: Wähle einen Beitrag und ein Bild. Der Alt-Text wird automatisch aus der Bildbeschreibung im Dateinamen übernommen und mitgespeichert. Du kannst ihn vor dem Upload noch bearbeiten.";
       uploadButton.textContent = "Bild dem Blogbeitrag hinzufügen";
       if (selectedFiles.length > 1) {
@@ -520,13 +537,24 @@
     clearSelection();
     selectedFiles = incomingFiles;
     const isAudioTarget = destination.value === "dark-romance-audio";
-    const invalid = selectedFiles.find(file => !(isAudioTarget ? allowedAudioTypes.has(file.type) : allowedTypes.has(file.type)) || file.size > (isAudioTarget ? 150 * 1024 * 1024 : maxFileSize));
+    const isIplTarget = destination.value === "ipl-task-2";
+    const invalid = selectedFiles.find(file => isIplTarget ? !isIplFileAllowed(file) : !(isAudioTarget ? allowedAudioTypes.has(file.type) : allowedTypes.has(file.type)) || file.size > (isAudioTarget ? 150 * 1024 * 1024 : maxFileSize));
     if (invalid) {
       clearSelection();
-      message(uploadMessage, isAudioTarget ? "Bitte eine MP3-, M4A-, WAV- oder OGG-Datei bis 150 MB auswählen." : "Bitte nur JPG, PNG, WebP oder GIF bis 50 MB je Bild auswählen.", "error");
+      message(uploadMessage, isIplTarget ? "Bitte nur MP4, WebM, MOV oder unterstützte Bilder bis 150 MB je Datei auswählen." : isAudioTarget ? "Bitte eine MP3-, M4A-, WAV- oder OGG-Datei bis 150 MB auswählen." : "Bitte nur JPG, PNG, WebP oder GIF bis 50 MB je Bild auswählen.", "error");
       return;
     }
     selectedFiles.forEach(file => {
+      if (isIplTarget && file.type.startsWith("video/")) {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.preload = "metadata";
+        video.playsInline = true;
+        video.src = URL.createObjectURL(file);
+        selectedPreviewUrls.push(video.src);
+        preview.appendChild(video);
+        return;
+      }
       if (isAudioTarget) {
         const audio = document.createElement("audio");
         audio.controls = true;
@@ -582,16 +610,61 @@
         blogNote.textContent = "Alt-Text automatisch aus dem Dateinamen übernommen. Bitte nur kurz prüfen, ob er das Bild treffend beschreibt.";
       }
     }
-    message(uploadMessage, selectedFiles.length ? `${selectedFiles.length} Bild(er) ausgewählt.` : "Noch keine Bilder ausgewählt.");
+    message(uploadMessage, selectedFiles.length ? `${selectedFiles.length} Datei(en) ausgewählt.` : "Noch keine Dateien ausgewählt.");
   });
 
   uploadButton.addEventListener("click", async () => {
     if (!selectedFiles.length || uploadButton.disabled) return;
     uploadButton.disabled = true;
     const target = destination.value;
-    if (!["public", "private", "blog", "dark-romance", "dark-romance-audio", "site-images"].includes(target)) {
+    if (!["public", "private", "blog", "dark-romance", "dark-romance-audio", "site-images", "ipl-task-2"].includes(target)) {
       message(uploadMessage, "Bitte zuerst einen gültigen Speicherort auswählen.", "error");
       uploadButton.disabled = false;
+      return;
+    }
+
+    if (target === "ipl-task-2") {
+      const ideaNumber = Number(iplTask2Idea.value);
+      if (!Number.isInteger(ideaNumber) || ideaNumber < 1 || ideaNumber > 5 || selectedFiles.some(file => !isIplFileAllowed(file))) {
+        message(uploadMessage, "Bitte eine der fünf Ideen und gültige Dateien bis 150 MB auswählen.", "error");
+        uploadButton.disabled = false;
+        return;
+      }
+      const bucket = cfg.privateBucket || "mila-private-vault";
+      let uploadedCount = 0;
+      for (const file of selectedFiles) {
+        const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const safeBase = slugifyFilename(file.name.replace(/\.[^.]+$/, ""));
+        const storagePath = "ipl-task-2/idee-" + ideaNumber + "/" + Date.now() + "-" + crypto.randomUUID() + "-" + safeBase + "." + ext;
+        message(uploadMessage, "Speichere private Datei " + (uploadedCount + 1) + " von " + selectedFiles.length + " …");
+        const { error: uploadError } = await client.storage.from(bucket).upload(storagePath, file, {
+          contentType: file.type || (ext === "mov" ? "video/quicktime" : ext === "mp4" ? "video/mp4" : ext === "webm" ? "video/webm" : "application/octet-stream"),
+          upsert: false, cacheControl: "0"
+        });
+        if (uploadError) {
+          message(uploadMessage, "Upload fehlgeschlagen: " + uploadError.message, "error");
+          uploadButton.disabled = false;
+          return;
+        }
+        const { error: rowError } = await client.from("ipl_task2_media").insert({
+          idea_number: ideaNumber,
+          title: iplTask2Title.value.trim() || file.name,
+          storage_path: storagePath,
+          original_name: file.name,
+          content_type: file.type || "application/octet-stream",
+          file_size: file.size
+        });
+        if (rowError) {
+          await client.storage.from(bucket).remove([storagePath]);
+          message(uploadMessage, "Datei wurde nicht zugeordnet: " + rowError.message, "error");
+          uploadButton.disabled = false;
+          return;
+        }
+        uploadedCount += 1;
+      }
+      clearSelection();
+      iplTask2Title.value = "";
+      message(uploadMessage, uploadedCount + " Datei(en) wurden privat gespeichert und der Content-Idee " + ideaNumber + " zugeordnet.", "success");
       return;
     }
 
