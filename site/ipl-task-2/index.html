@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211c30"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>IPL · Aufgabe 2 | Mila</title>
+<style>
+:root{color-scheme:dark;--bg:#171321;--panel:#211c30;--line:#39314d;--muted:#b9b0c9;--accent:#c59bff;--pink:#ed8ed4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f8f5fc;font:16px/1.55 system-ui,sans-serif}.shell{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:28px 0 56px}.head,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{color:#fff;text-decoration:none;font-size:26px;font-weight:800}.brand span{color:var(--pink)}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.14em;font-weight:700}h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:10px 0}h2{margin:0 0 8px;font-size:21px}.muted,p{color:var(--muted)}a{color:var(--accent)}.panel,.idea{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:22px}.login{max-width:480px}label{display:block;margin:14px 0 6px}input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#15111f;color:white}button,.button{border:0;border-radius:10px;padding:12px 18px;background:var(--accent);color:#20172e;font-weight:700;cursor:pointer;text-decoration:none}button:disabled{opacity:.55;cursor:wait}.quiet{background:#39314d;color:white}.message{min-height:24px;color:var(--muted)}.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:20px}.idea{margin:0;padding:18px}.media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}.media{border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.media video,.media img{display:block;width:100%;max-height:300px;object-fit:contain;background:#100d17;border-radius:8px}.media small{display:block;color:var(--muted);overflow-wrap:anywhere;margin:8px 0}.media button{padding:8px 12px;font-size:13px}.empty{color:var(--muted);font-size:14px}.nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}@media(max-width:600px){.shell{width:min(100% - 22px,1120px)}.panel{padding:17px}.head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main class="shell">
+<header class="head"><a class="brand" href="/">mila<span>♡</span></a><span class="eyebrow">PRIVATER IPL-WORKSPACE</span></header>
+<nav class="nav"><a href="/admin/produktivitaet/">← Admin-Board</a><a href="/upload/">Zum Datei-Upload</a></nav>
+<section class="panel login" id="login-panel">
+<span class="eyebrow">NUR ADMINISTRATOREN</span><h1>IPL · Aufgabe 2</h1><p>Bitte mit deinem freigeschalteten Admin-Konto anmelden, um die fünf Content-Ideen und ihre Beispielmaterialien anzusehen.</p>
+<form id="login-form"><label for="email">E-Mail-Adresse</label><input id="email" type="email" autocomplete="username" required><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" required><p><button id="login-button" type="submit">Anmelden</button></p></form><p class="message" id="login-message" role="status"></p>
+</section>
+<section class="panel hidden" id="workspace">
+<div class="row"><div><span class="eyebrow">INHALTSPLANUNG</span><h1>IPL · Aufgabe 2</h1><p class="muted">Beispielvideos und Bilder, privat nach Content-Idee sortiert.</p></div><button class="quiet" id="logout-button">Abmelden</button></div>
+<div class="ideas" id="ideas"></div><p class="message" id="media-message" role="status"></p>
+</section>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script><script src="/supabase-config.js"></script><script src="/ipl-task-2/app.js"></script></body></html>
