@@ -154,6 +154,10 @@
   const maxIplFileSize = 150 * 1024 * 1024;
   const allowedIplTypes = new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"]);
   const iplExtensions = new Set(["jpg","jpeg","png","webp","gif","mp4","webm","mov"]);
+  function getIplMimeType(file) {
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    return file.type || ({mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif"}[ext] || "application/octet-stream");
+  }
   function isIplFileAllowed(file) {
     const ext = (file.name.split(".").pop() || "").toLowerCase();
     return (allowedIplTypes.has(file.type) || (!file.type && iplExtensions.has(ext))) && file.size <= maxIplFileSize;
@@ -545,7 +549,7 @@
       return;
     }
     selectedFiles.forEach(file => {
-      if (isIplTarget && (file.type.startsWith("video/") || /\\.(mp4|webm|mov)$/i.test(file.name))) {
+      if (isIplTarget && (file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name))) {
         const video = document.createElement("video");
         video.controls = true;
         video.preload = "metadata";
@@ -638,7 +642,7 @@
         const storagePath = "ipl-task-2/idee-" + ideaNumber + "/" + Date.now() + "-" + crypto.randomUUID() + "-" + safeBase + "." + ext;
         message(uploadMessage, "Speichere private Datei " + (uploadedCount + 1) + " von " + selectedFiles.length + " …");
         const { error: uploadError } = await client.storage.from(bucket).upload(storagePath, file, {
-          contentType: file.type || (ext === "mov" ? "video/quicktime" : ext === "mp4" ? "video/mp4" : ext === "webm" ? "video/webm" : "application/octet-stream"),
+          contentType: getIplMimeType(file),
           upsert: false, cacheControl: "0"
         });
         if (uploadError) {
@@ -651,7 +655,7 @@
           title: iplTask2Title.value.trim() || file.name,
           storage_path: storagePath,
           original_name: file.name,
-          content_type: file.type || "application/octet-stream",
+          content_type: getIplMimeType(file),
           file_size: file.size
         });
         if (rowError) {
