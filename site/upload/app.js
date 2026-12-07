@@ -545,7 +545,7 @@
       return;
     }
     selectedFiles.forEach(file => {
-      if (isIplTarget && file.type.startsWith("video/")) {
+      if (isIplTarget && (file.type.startsWith("video/") || /\\.(mp4|webm|mov)$/i.test(file.name))) {
         const video = document.createElement("video");
         video.controls = true;
         video.preload = "metadata";
